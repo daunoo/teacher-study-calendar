@@ -18,7 +18,8 @@
   function planFor(key,override){
     let serial=0;
     for(const d of DAYS){const s=d===key&&override?override:days[d].status;if(s==='learn')serial++;if(d===key){if(s==='rest')return {s1:0,s2:0,s3:0,total:0,serial:0};break;}}
-    const p=serial<=30?{s1:45,s2:75,s3:30}:serial<=58?{s1:80,s2:130,s3:60}:serial<=65?{s1:120,s2:210,s3:90}:{s1:0,s2:0,s3:0};
+    // 修订计划：基础期不安排科三，DAY65保持最后一天原分配。
+    const p=serial<=30?{s1:60,s2:90,s3:0}:serial<=58?{s1:65,s2:115,s3:90}:serial<=64?{s1:120,s2:200,s3:100}:serial===65?{s1:120,s2:210,s3:90}:{s1:0,s2:0,s3:0};
     return {...p,total:p.s1+p.s2+p.s3,serial};
   }
   function progressBar(actual,planned,label){const bar=document.createElement('progress');bar.max=100;bar.value=planned?Math.min(100,actual/planned*100):0;bar.setAttribute('aria-label',label);bar.setAttribute('aria-valuetext',planned?`${Math.round(actual/planned*100)}%`:'无预设计划');return bar;}
@@ -28,9 +29,10 @@
     const actual={s1:0,s2:0,s3:0};for(const r of draft)actual[r.subject]+=r.minutes;
     const target=$('dayProgress');target.replaceChildren();
     const intro=document.createElement('div');intro.className='muted';intro.textContent=plan.serial?`DAY ${plan.serial} · ${plan.total?`计划 ${plan.total}分钟（${plan.total/60}小时）`:'超过DAY65，暂无预设计划'}`:'休息日 · 计划0分钟，可记录实际学习';target.append(intro);
+    if(plan.serial>=1&&plan.serial<=30){const hint=document.createElement('div');hint.className='tiny';hint.textContent='基础期专攻科一、科二，科三从DAY31开始。已有科三记录仍保留并计入实际时长。';target.append(hint);}
     for(const s of ['s1','s2','s3','total']){
       const a=s==='total'?actual.s1+actual.s2+actual.s3+(Number.isFinite(legacy)?legacy:0):actual[s];
-      const line=document.createElement('div');line.className='progress-line';line.textContent=`${s==='total'?'当天合计':SUBJECTS[s]} · 计划 ${minuteText(plan[s])} · 实际 ${minuteText(a)} · ${plan[s]?`${Math.round(a/plan[s]*100)}%`:'无预设计划'}`;target.append(line,progressBar(a,plan[s],s==='total'?'当天总进度':SUBJECTS[s]+'完成进度'));
+      const line=document.createElement('div');line.className='progress-line';line.textContent=`${s==='total'?'当天合计':SUBJECTS[s]} · 计划 ${minuteText(plan[s])} · 实际 ${minuteText(a)} · ${plan[s]?`${Math.round(a/plan[s]*100)}%`:s==='s3'&&plan.serial>=1&&plan.serial<=30?'本阶段不安排':'无预设计划'}`;target.append(line,progressBar(a,plan[s],s==='total'?'当天总进度':SUBJECTS[s]+'完成进度'));
     }
     if(legacy>0){const hint=document.createElement('div');hint.className='tiny';hint.textContent=`合计包含旧记录未分科时长 ${minuteText(legacy)}；各科进度仅统计分科记录。`;target.append(hint);}
     const list=$('recordList');list.replaceChildren();

@@ -1,4 +1,4 @@
-const CACHE = 'jiaozi-calendar-v2-20261116';
+const CACHE = 'jiaozi-calendar-v3-20261202';
 const FILES = ['./','./index.html','./app.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('jiaozi-calendar-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
